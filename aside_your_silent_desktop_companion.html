@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aside - Your Silent Desktop Companion</title>
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+  <meta name="description" content="Aside is a private, always-on-top Windows desktop AI companion. Real-time system audio listening, 1-shot DSA & coding clarity, focus-safe VS Code workflow, and clean screen sharing using your own AI keys.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Satisfy&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --void: #05020d;
+      --void-deep: #0a051a;
+      --glass: rgba(18, 10, 38, 0.44);
+      --glass-strong: rgba(15, 8, 32, 0.74);
+      --hairline: rgba(196, 181, 253, 0.12);
+      --hairline-hover: rgba(196, 181, 253, 0.30);
+      --specular: rgba(255, 255, 255, 0.10);
+      --text: #ede9fe;
+      --muted: #a99ec9;
+      --faint: #786d9c;
+      --violet: #8b5cf6;
+      --lavender: #c4b5fd;
+      --magenta: #d946ef;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --accent-grad: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 50%, #d946ef 120%);
+      --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-script: "Dancing Script", cursive;
+      --font-satisfy: "Satisfy", cursive;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--void);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-viewport deep-space & binary canvas */
+    #space-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Soft organic nebula depth layers */
+    .nebula-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(45% 40% at 15% 15%, rgba(139, 92, 246, 0.18), transparent 70%),
+        radial-gradient(40% 35% at 85% 22%, rgba(217, 70, 239, 0.12), transparent 70%),
+        radial-gradient(50% 42% at 50% 90%, rgba(56, 189, 248, 0.10), transparent 72%);
+    }
+
+    /* Mouse-reactive cosmic aura */
+    #cursor-aura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, rgba(217, 70, 239, 0.05) 38%, transparent 70%);
+      transform: translate3d(-50%, -50%, 0);
+      transition: opacity 400ms ease;
+      opacity: 0;
+      will-change: transform;
+    }
+
+    /* Typography helpers */
+    .font-script {
+      font-family: var(--font-script);
+    }
+    .font-satisfy {
+      font-family: var(--font-satisfy);
+    }
+
+    /* STRICT LIGATURE-FREE CODE STANDARD */
+    code, pre, .code-literal {
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+
+    /* Airy, un-boxy frosted glass surfaces */
+    .glass-veil {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 20px 50px rgba(3, 1, 10, 0.45), inset 0 1px 0 var(--specular);
+    }
+
+    .glass-deep {
+      background: var(--glass-strong);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid rgba(196, 181, 253, 0.18);
+      box-shadow: 0 28px 70px rgba(2, 1, 8, 0.72), inset 0 1px 0 var(--specular);
+    }
+
+    /* Gentle levitation for fluid feature cards */
+    .float-panel {
+      position: relative;
+      overflow: hidden;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, background 260ms ease, box-shadow 320ms ease;
+    }
+    .float-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(196, 181, 253, 0.10) 50%, transparent 75%);
+      transform: translateX(-130%);
+      transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .float-panel:hover {
+      transform: translateY(-4px);
+      border-color: var(--hairline-hover);
+      background: rgba(24, 14, 52, 0.56);
+      box-shadow: 0 26px 60px rgba(109, 40, 217, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .float-panel:hover::before {
+      transform: translateX(130%);
+    }
+
+    /* Curved ethereal section divider */
+    .cosmic-divider {
+      height: 1px;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: linear-gradient(90deg, transparent, rgba(196, 181, 253, 0.28), rgba(217, 70, 239, 0.22), transparent);
+    }
+
+    /* Buttons */
+    .btn-cosmic {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 180ms ease, filter 180ms ease, box-shadow 220ms ease;
+    }
+    .btn-cosmic:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 36px rgba(139, 92, 246, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .btn-ethereal {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(196, 181, 253, 0.22);
+      color: var(--text);
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+    .btn-ethereal:hover {
+      background: rgba(139, 92, 246, 0.16);
+      border-color: rgba(196, 181, 253, 0.45);
+      transform: translateY(-1.5px);
+    }
+
+    /* Equalizer bars */
+    .eq-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #6ee7b7, #34d399);
+      animation: eqWave 0.9s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.14s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.28s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.10s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.22s; }
+    @keyframes eqWave {
+      0%, 100% { height: 5px; opacity: 0.6; }
+      50% { height: 17px; opacity: 1; }
+    }
+
+    /* Streaming caret */
+    .stream-caret::after {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 1.05em;
+      margin-left: 3px;
+      vertical-align: text-bottom;
+      border-radius: 2px;
+      background: var(--accent-grad);
+      box-shadow: 0 0 10px rgba(167, 139, 250, 0.85);
+      animation: caretPulse 0.85s steps(2, start) infinite;
+    }
+    @keyframes caretPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Demo overlay transitions */
+    .aside-overlay {
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+    }
+    .aside-overlay.ghost-active {
+      border-color: rgba(56, 189, 248, 0.82) !important;
+      box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.45), 0 28px 65px rgba(2, 1, 8, 0.8) !important;
+    }
+    .aside-overlay.hidden-from-share {
+      opacity: 0 !important;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Slim scrollbars */
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(196, 181, 253, 0.25); border-radius: 99px; }
+
+    #toast { transition: opacity 220ms ease, transform 220ms ease; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .eq-bar, .stream-caret::after { animation: none; }
+      #cursor-aura { display: none; }
+    }
+  </style>
+</head>
+<body class="selection:bg-violet-500/40 selection:text-white">
+  <!-- Full-Viewport Deep-Space Starfield & Drifting Binary Canvas -->
+  <canvas id="space-canvas" aria-hidden="true"></canvas>
+  <div class="nebula-layer" aria-hidden="true"></div>
+  <div id="cursor-aura" aria-hidden="true"></div>
+
+  <!-- Standalone Glossy 3D Violet Ribbon-Loop "A" Brand Emblem -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="aside-ribbon-1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f5d0fe"/>
+        <stop offset="45%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#6d28d9"/>
+      </linearGradient>
+      <linearGradient id="aside-ribbon-2" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c084fc"/>
+        <stop offset="100%" stop-color="#4c1d95"/>
+      </linearGradient>
+      <linearGradient id="aside-ribbon-3" x1="0%" y1="50%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#7c3aed"/>
+        <stop offset="100%" stop-color="#d946ef"/>
+      </linearGradient>
+      <symbol id="aside-logo" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#100624"/>
+        <path d="M33.5 11.5 C36.5 11.5 39 13.5 40.5 16.5 L52 40.5 C53.8 44.3 51 49 46.8 49 L40 49 L31 28 L33.5 11.5 Z" fill="url(#aside-ribbon-2)"/>
+        <path d="M25 41.5 C33 35.5 44 36.5 50.5 41.5 C53.5 43.8 53 48.8 49.3 50.2 C45.2 51.8 35.8 47.5 24 44.5 Z" fill="url(#aside-ribbon-3)"/>
+        <path d="M28.5 13.8 C30.4 10.4 35.4 10.4 37.2 13.8 C38.5 16.2 38.2 19.2 36.8 21.8 L22.2 48.2 C20.3 51.6 15.4 51.6 13.5 48.2 C12.1 45.7 12.1 42.6 13.5 40.1 Z" fill="url(#aside-ribbon-1)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 1. Floating Translucent Navbar -->
+  <header class="sticky top-0 z-50 px-4 pt-4 sm:px-6">
+    <nav class="glass-veil mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 sm:px-6">
+      <a href="#" class="flex items-center gap-2.5 text-white no-underline">
+        <svg class="h-8 w-8 rounded-xl shadow-[0_0_20px_rgba(139,92,246,0.55)]"><use href="#aside-logo"/></svg>
+        <div class="flex items-baseline gap-2">
+          <span class="text-base font-extrabold tracking-tight">Aside</span>
+          <span class="font-satisfy hidden text-sm text-violet-300/90 sm:inline">quietly brilliant</span>
+        </div>
+      </a>
+
+      <div class="hidden items-center gap-7 text-sm font-medium text-[#a99ec9] md:flex">
+        <a href="#demo" class="transition hover:text-white">Live Demo</a>
+        <a href="#features" class="transition hover:text-white">Features</a>
+        <a href="#compare" class="transition hover:text-white">Which Is Best For You?</a>
+        <a href="#faq" class="transition hover:text-white">FAQ</a>
+      </div>
+
+      <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
+        Contact for Activation
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Expansive Cosmic Hero -->
+    <section class="mx-auto max-w-6xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
+      <div class="mx-auto max-w-3xl text-center">
+        <div class="glass-veil mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+          </span>
+          Windows Desktop Companion · Live Audio &amp; Screen Aware
+        </div>
+
+        <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl md:leading-[1.12]">
+          Clarity on screen,
+          <span class="font-script bg-gradient-to-r from-violet-200 via-fuchsia-300 to-cyan-200 bg-clip-text px-1 text-5xl font-bold text-transparent sm:text-7xl">quietly</span>
+          by your side.
+        </h1>
+
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#a99ec9] sm:text-lg">
+          Aside is a floating AI companion that glides effortlessly over live calls, browsers, and code editors. Hear system audio in real time, snap any screen context, get structured DSA breakdowns, and plug in your own API keys—including free Gemini tiers or offline Ollama.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
+            Contact for Activation
+          </a>
+          <a href="#demo" class="btn-ethereal inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold">
+            Try Interactive Demo
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
+          </a>
+        </div>
+
+        <!-- Floating Ambient Trust Highlights (No Harsh Boxes) -->
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-violet-200/90">
+          <span class="rounded-full bg-white/[0.03] px-3.5 py-1.5 ring-1 ring-violet-300/15">Clean Screen Sharing</span>
+          <span class="rounded-full bg-white/[0.03] px-3.5 py-1.5 ring-1 ring-violet-300/15">Bring Your Own API Key</span>
+          <span class="rounded-full bg-white/[0.03] px-3.5 py-1.5 ring-1 ring-violet-300/15">Zero Focus Interruption</span>
+          <span class="rounded-full bg-white/[0.03] px-3.5 py-1.5 ring-1 ring-violet-300/15">Fast Native Desktop App</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="cosmic-divider"></div>
+
+    <!-- 3. Interactive Live Demo Stage (#demo) -->
+    <section id="demo" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="mb-8 text-center">
+        <span class="font-satisfy text-xl text-violet-300">Experience it live</span>
+        <h2 class="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Interactive Workspace Walkthrough</h2>
+      </div>
+
+      <!-- Mode Switcher Pill Tabs -->
+      <div class="mb-5 flex justify-center">
+        <div class="glass-veil inline-flex flex-wrap justify-center gap-1 rounded-full p-1.5" role="tablist" aria-label="Interactive demo modes">
+          <button type="button" data-scenario="voice" class="scenario-tab rounded-full px-4 py-2 text-xs font-semibold transition">1. Live Call Audio</button>
+          <button type="button" data-scenario="dsa" class="scenario-tab rounded-full px-4 py-2 text-xs font-semibold transition">2. Coding &amp; DSA</button>
+          <button type="button" data-scenario="vscode" class="scenario-tab rounded-full px-4 py-2 text-xs font-semibold transition">3. Focus-Safe + VS Code</button>
+          <button type="button" data-scenario="share" class="scenario-tab rounded-full px-4 py-2 text-xs font-semibold transition">4. Clean Screen Share</button>
+          <button type="button" data-scenario="models" class="scenario-tab rounded-full px-4 py-2 text-xs font-semibold transition">5. 1-Click Models</button>
+        </div>
+      </div>
+
+      <!-- Contextual Sub-Controls -->
+      <div class="mb-5 flex min-h-[40px] flex-wrap items-center justify-center gap-3 text-xs">
+        <div id="ctrl-voice" class="glass-veil hidden items-center gap-2 rounded-full px-4 py-1.5">
+          <button type="button" id="voice-sim-btn" class="btn-cosmic rounded-full px-3 py-1 text-[11px] font-bold">Simulate Live Question</button>
+          <button type="button" id="voice-mode-toggle" class="rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-[11px] font-semibold text-cyan-200 transition">Trigger: Auto (0.9s)</button>
+        </div>
+
+        <div id="ctrl-dsa" class="glass-veil hidden items-center gap-1.5 rounded-full px-3.5 py-1.5">
+          <span class="mr-1 text-[#a99ec9]">Language:</span>
+          <button type="button" data-lang="cpp" class="lang-btn rounded-full px-3 py-1 text-[11px] font-bold transition">C++</button>
+          <button type="button" data-lang="java" class="lang-btn rounded-full px-3 py-1 text-[11px] font-bold transition">Java</button>
+          <button type="button" data-lang="python" class="lang-btn rounded-full px-3 py-1 text-[11px] font-bold transition">Python</button>
+        </div>
+
+        <div id="ctrl-vscode" class="glass-veil hidden flex-wrap items-center gap-3 rounded-full px-4 py-1.5">
+          <label class="flex items-center gap-2 text-[#a99ec9]">
+            <span>Opacity:</span>
+            <input id="demo-opacity-slider" type="range" min="45" max="100" value="85" class="w-24 accent-violet-400">
+            <span id="demo-opacity-val" class="code-literal w-9 text-white">85%</span>
+          </label>
+          <button type="button" id="demo-ghost-toggle" class="rounded-full border border-cyan-400/60 bg-cyan-500/20 px-3 py-1 text-[11px] font-bold text-cyan-200 transition">
+            Ghost Click-Through: ON
+          </button>
+        </div>
+
+        <div id="ctrl-share" class="glass-veil hidden items-center gap-1.5 rounded-full px-3 py-1.5">
+          <button type="button" id="view-workspace-btn" class="rounded-full px-3.5 py-1 text-[11px] font-bold transition">Your Workspace</button>
+          <button type="button" id="view-shared-btn" class="rounded-full px-3.5 py-1 text-[11px] font-bold transition">Shared View</button>
+        </div>
+      </div>
+
+      <!-- Floating Mock Windows Desktop Stage -->
+      <div class="glass-deep relative overflow-hidden rounded-[28px] p-2.5 sm:p-4">
+        <div class="relative min-h-[490px] overflow-hidden rounded-[22px] border border-white/10 bg-[#0b0d18]/90 sm:min-h-[520px]">
+          <!-- Desktop Window Header -->
+          <div class="flex items-center justify-between border-b border-white/10 bg-[#121526]/90 px-4 py-2.5 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-300/80"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+              <span id="bg-window-title" class="ml-2 font-medium text-slate-200">Engineering Call · Live Audio</span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active Session
+            </span>
+          </div>
+
+          <!-- Background A: Live Call / Presentation -->
+          <div id="bg-call" class="grid gap-5 p-4 sm:grid-cols-12 sm:p-6">
+            <div class="sm:col-span-7">
+              <div class="relative flex h-60 flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-br from-[#16192e] to-[#0e1020] p-4 sm:h-72">
+                <div class="flex items-center justify-between">
+                  <span class="rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-slate-200">Live Call · Architecture Sync</span>
+                  <div class="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                  </div>
+                </div>
+                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/25 to-fuchsia-500/25 text-2xl font-bold text-violet-200 ring-1 ring-violet-400/40">
+                  NS
+                </div>
+                <div class="rounded-xl bg-black/50 px-3.5 py-2.5 text-xs text-slate-200">
+                  <span class="font-semibold text-emerald-300">Spoken Audio:</span>
+                  <span id="call-quote">"How do you scale a real-time notification service?"</span>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between rounded-full border border-white/10 bg-white/[0.02] px-4 py-2 text-xs text-slate-400">
+                <span>Google Meet · Zoom · Microsoft Teams</span>
+                <span class="text-emerald-300">Direct System Audio</span>
+              </div>
+            </div>
+            <div class="hidden sm:col-span-5 sm:block">
+              <div class="h-full rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+                <div class="text-[11px] font-semibold uppercase tracking-widest text-violet-300/80">Session Notes</div>
+                <div class="mt-3 space-y-3 text-xs text-slate-300">
+                  <div class="rounded-xl bg-white/[0.03] p-3.5">
+                    <div class="font-semibold text-white">Event-Driven Fanout</div>
+                    <p class="mt-1 text-[11px] text-slate-400">Kafka partitioning, WebSocket gateways, Redis pub/sub, and offline push fallbacks.</p>
+                  </div>
+                  <div class="h-2 w-4/5 rounded-full bg-white/10"></div>
+                  <div class="h-2 w-3/5 rounded-full bg-white/10"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Background B: VS Code Editor -->
+          <div id="bg-vscode" class="hidden p-4 sm:p-5">
+            <div class="rounded-2xl border border-white/10 bg-[#090b14] p-4">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-xs text-slate-400">
+                <div class="flex items-center gap-3">
+                  <span class="rounded-md bg-violet-500/20 px-2.5 py-0.5 font-semibold text-violet-200">Solution.java</span>
+                  <span>main.cpp</span>
+                  <span id="vscode-focus-label" class="text-cyan-300">· Cursor stays in VS Code (Clicks pass through)</span>
+                </div>
+                <span class="text-[11px] text-slate-500">UTF-8 · Java 21</span>
+              </div>
+              <pre class="code-literal overflow-x-auto text-xs leading-relaxed text-slate-300"><code>class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int[] lastSeen = new int[128];
+        Arrays.fill(lastSeen, -1);
+        int left = 0, maxLen = 0;
+        for (int right = 0; right &lt; s.length(); right++) {
+            char c = s.charAt(right);
+            if (lastSeen[c] &gt;= left) {
+                left = lastSeen[c] + 1;
+            }
+            lastSeen[c] = right;
+            maxLen = Math.max(maxLen, right - left + 1);
+        }
+        return maxLen;
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Clean Shared View Indicator (Visible ONLY in "Shared View") -->
+          <div id="clean-share-badge" class="pointer-events-none absolute right-4 top-14 z-10 hidden w-[90%] max-w-[420px] rounded-2xl border border-dashed border-emerald-400/45 bg-emerald-500/[0.06] p-5 text-center sm:right-6">
+            <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7"/></svg>
+            </div>
+            <div class="text-sm font-bold text-emerald-300">Clean Shared Presentation</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
+              Aside stays out of shared presentations and video calls, keeping your slides, code editor, and meeting window completely clutter-free.
+            </p>
+          </div>
+
+          <!-- FLOATING ASIDE OVERLAY -->
+          <div id="aside-window" class="aside-overlay glass-deep relative z-20 mx-auto my-3 w-[94%] max-w-[450px] rounded-2xl sm:absolute sm:right-5 sm:top-12 sm:my-0">
+            <!-- Aside Header -->
+            <div class="flex items-center justify-between border-b border-violet-300/15 px-3.5 py-2.5">
+              <div class="flex items-center gap-2">
+                <svg class="h-5 w-5 rounded"><use href="#aside-logo"/></svg>
+                <span class="text-xs font-bold text-white">Aside</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="demo-quota-pill" class="inline-flex items-center gap-1.5 rounded-full border border-violet-300/20 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-white transition hover:bg-violet-500/20">
+                  <span class="h-1.5 w-5 overflow-hidden rounded-full bg-white/15">
+                    <span id="demo-quota-bar" class="block h-full w-full rounded-full bg-emerald-400 transition-all duration-300"></span>
+                  </span>
+                  <span id="demo-quota-text">94%</span>
+                </button>
+                <span id="demo-ghost-pill" class="rounded-full border border-violet-300/20 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-[#a99ec9]">Ghost</span>
+              </div>
+            </div>
+
+            <!-- Aside Chat Body -->
+            <div class="h-[275px] overflow-y-auto px-3.5 py-3 text-xs">
+              <div class="mb-3 flex flex-col items-end gap-1">
+                <div id="demo-user-prompt" class="max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-sm border border-violet-400/35 bg-gradient-to-br from-violet-500/30 to-fuchsia-500/15 px-3 py-2 text-xs font-medium text-white">
+                  Voice question (5.4s)
+                </div>
+                <button type="button" id="demo-retry-btn" class="inline-flex items-center gap-1 rounded-full border border-violet-300/20 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[#a99ec9] transition hover:border-violet-400/50 hover:text-white">
+                  ↻ Retry
+                </button>
+              </div>
+
+              <div class="relative rounded-2xl border border-violet-300/15 bg-white/[0.03] p-3">
+                <div class="mb-1.5 flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa]"></span>
+                    Aside
+                  </span>
+                  <span id="demo-latency" class="text-[10px] font-medium text-emerald-300">~0.7s first token</span>
+                </div>
+                <div id="demo-answer" class="space-y-2 text-[12.5px] leading-relaxed text-[#ede9fe]"></div>
+              </div>
+            </div>
+
+            <!-- Aside Composer Dock -->
+            <div class="relative rounded-b-2xl border-t border-violet-300/15 bg-[#0d061d]/85 p-2.5">
+              <div class="mb-2 flex items-center justify-between gap-1">
+                <div class="inline-flex gap-0.5 rounded-full border border-violet-300/15 bg-black/30 p-0.5 text-[10px] font-semibold">
+                  <span data-demo-mode="general" class="demo-mode-pill rounded-full px-2 py-0.5 text-[#a99ec9]">General</span>
+                  <span data-demo-mode="hr" class="demo-mode-pill rounded-full px-2 py-0.5 text-[#a99ec9]">HR</span>
+                  <span data-demo-mode="dsa" class="demo-mode-pill rounded-full px-2 py-0.5 text-[#a99ec9]">DSA</span>
+                  <span data-demo-mode="design" class="demo-mode-pill rounded-full px-2 py-0.5 text-[#a99ec9]">Design</span>
+                </div>
+                <span class="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">Profile ●</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <!-- Interactive 1-Click Model Picker -->
+                <div class="relative">
+                  <button type="button" id="demo-model-btn" class="inline-flex items-center gap-1.5 rounded-full border border-violet-300/25 bg-white/5 px-3 py-1 text-[11px] font-semibold text-white transition hover:border-violet-400/50 hover:bg-violet-500/20">
+                    <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+                    <span id="demo-model-label">Gemini Flash-Lite</span>
+                    <svg class="h-3 w-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
+                  </button>
+
+                  <div id="demo-model-menu" class="glass-deep absolute bottom-9 left-0 z-30 hidden w-64 rounded-2xl p-1.5 text-left">
+                    <div class="max-h-56 space-y-0.5 overflow-y-auto" id="demo-model-list"></div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <span id="demo-voice-badge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-2.5 py-1 text-[10.5px] font-bold text-emerald-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Live · Auto
+                  </span>
+                  <button type="button" id="demo-answer-btn" class="btn-cosmic rounded-full px-3 py-1 text-[10.5px] font-bold">Answer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cosmic-divider"></div>
+
+    <!-- 4. Fluid Feature Showcase (#features) -->
+    <section id="features" class="mx-auto max-w-6xl px-4 py-20 sm:px-6 reveal">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="font-satisfy text-xl text-violet-300">Crafted for flow</span>
+        <h2 class="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Everything you need, weightless on screen.</h2>
+        <p class="mt-3 text-sm text-[#a99ec9] sm:text-base">Designed as a quiet workspace companion—no bloated dashboards, no distracting clutter.</p>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-6">
+        <!-- Feature 1 -->
+        <div class="glass-veil float-panel rounded-3xl p-7 md:col-span-3">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Instant System Audio Listening</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#a99ec9]">
+            Captures live call audio directly on Windows with zero extra drivers or virtual cables. A lightweight rolling RAM buffer listens passively and streams answers the moment you trigger it.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="glass-veil float-panel rounded-3xl p-7 md:col-span-3">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Complete DSA &amp; Code Clarity</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#a99ec9]">
+            Get Brute Force, Better, and Optimal approaches in one clean shot with plain <span class="code-literal text-white">O(n)</span> complexity and pure ASCII syntax (<span class="code-literal text-white">!=</span>, <span class="code-literal text-white">&gt;=</span>) in C++, Java, Python, and more.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="glass-veil float-panel rounded-3xl p-7 md:col-span-2">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Zero-Disruption Ghost Mode</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#a99ec9]">
+            Dial opacity from 45% to 100%, read through click-through glass, and scroll via keyboard while your cursor stays smoothly inside VS Code or your browser.
+          </p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="glass-veil float-panel rounded-3xl p-7 md:col-span-2">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-fuchsia-500/15 text-fuchsia-300 ring-1 ring-fuchsia-400/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Bring Your Own Key Freedom</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#a99ec9]">
+            Connect free Google Gemini tiers, OpenAI, Anthropic, OpenRouter, Groq, DeepSeek, or 100% offline local Ollama models—switch between them in one click.
+          </p>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="glass-veil float-panel rounded-3xl p-7 md:col-span-2">
+          <div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-400/30">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.3-2h5l1.3 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Instant Screen Snap &amp; Context</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#a99ec9]">
+            Capture any diagram, error, or prompt with a quick shortcut, and keep your Resume &amp; role notes ready for tailored spoken replies only when relevant.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="cosmic-divider"></div>
+
+    <!-- 5. "Which Is Best For You?" Comparison Section (#compare) -->
+    <section id="compare" class="mx-auto max-w-6xl px-4 py-20 sm:px-6 reveal">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="font-satisfy text-xl text-violet-300">Same flagship power, without the heavy monthly drain.</span>
+        <h2 class="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Which Is Best For You?</h2>
+        <p class="mt-3 text-sm text-[#a99ec9] sm:text-base">
+          Compare traditional credit-based platforms against a direct, local-first desktop companion.
+        </p>
+      </div>
+
+      <div class="glass-deep mt-11 overflow-hidden rounded-3xl">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-violet-300/15 bg-white/[0.02]">
+                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#a99ec9]">Capability</th>
+                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#a99ec9]">Other Platforms &amp; Subscriptions</th>
+                <th class="bg-violet-500/12 px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-white">Aside</span>
+                    <span class="rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Best Value</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-violet-300/10 text-xs sm:text-sm">
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">Cost &amp; Affordability</td>
+                <td class="px-6 py-4 text-rose-200/85">Expensive recurring USD subscriptions &amp; hourly credit burn</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-emerald-200">Affordable access with zero credit timers — details on Telegram</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">AI Model Freedom</td>
+                <td class="px-6 py-4 text-[#a99ec9]">Locked to provider credits and fixed model tiers</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-white">Bring your own free Gemini, OpenAI, Claude, Groq, or local Ollama key</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">Live Call Audio &amp; Speed</td>
+                <td class="px-6 py-4 text-[#a99ec9]">Routed through hosted cloud queues</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-white">Direct low-latency connection to your chosen model</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">Screen-Share Cleanliness &amp; Ghost Mode</td>
+                <td class="px-6 py-4 text-[#a99ec9]">Included</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-white">Included + 45–100% custom opacity &amp; VS Code click-through</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">Coding &amp; Complexity Formatting</td>
+                <td class="px-6 py-4 text-[#a99ec9]">Standard output</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-white">3-approach breakdown, plain O(n) notation &amp; literal ASCII code</td>
+              </tr>
+              <tr>
+                <td class="px-6 py-4 font-semibold text-white">Data Privacy</td>
+                <td class="px-6 py-4 text-[#a99ec9]">Cloud-stored account transcripts</td>
+                <td class="bg-violet-500/[0.08] px-6 py-4 font-medium text-white">Local Windows key encryption &amp; direct API calls</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="cosmic-divider"></div>
+
+    <!-- 6. Minimal Accordion FAQ (#faq) -->
+    <section id="faq" class="mx-auto max-w-4xl px-4 py-20 sm:px-6 reveal">
+      <div class="text-center">
+        <span class="font-satisfy text-xl text-violet-300">Quick answers</span>
+        <h2 class="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="mt-10 space-y-3">
+        <div class="glass-veil rounded-2xl">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-white">
+            <span>How do I get started &amp; activate Aside?</span>
+            <svg class="faq-icon h-4 w-4 text-violet-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-panel hidden px-6 pb-5 text-sm leading-relaxed text-[#a99ec9]">
+            Join our official Telegram community at <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="font-semibold text-violet-300 underline">t.me/asidemodapp</a> to view current plans, download the latest Windows build, and receive instant license activation.
+          </div>
+        </div>
+
+        <div class="glass-veil rounded-2xl">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-white">
+            <span>Do I need a paid AI subscription?</span>
+            <svg class="faq-icon h-4 w-4 text-violet-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-panel hidden px-6 pb-5 text-sm leading-relaxed text-[#a99ec9]">
+            No. Aside supports Google Gemini's generous free API tier as well as 100% free local Ollama models—and you can also connect paid OpenAI, Claude, Groq, OpenRouter, or DeepSeek keys anytime.
+          </div>
+        </div>
+
+        <div class="glass-veil rounded-2xl">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-white">
+            <span>Does it work smoothly alongside VS Code, Chrome, Meet, and Zoom?</span>
+            <svg class="faq-icon h-4 w-4 text-violet-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-panel hidden px-6 pb-5 text-sm leading-relaxed text-[#a99ec9]">
+            Yes. Aside runs natively on Windows 10 and 11 over browsers, video-call apps, and desktop editors like VS Code. With Ghost Mode enabled, your clicks and typing stay seamlessly inside your active window.
+          </div>
+        </div>
+
+        <div class="glass-veil rounded-2xl">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-white">
+            <span>What happens if a model is slow or rate-limited?</span>
+            <svg class="faq-icon h-4 w-4 text-violet-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-panel hidden px-6 pb-5 text-sm leading-relaxed text-[#a99ec9]">
+            You can switch models in one click (<span class="code-literal text-white">Alt+M</span>) and hit the <span class="code-literal text-white">↻ Retry</span> button right below your prompt to re-run immediately without copy-pasting.
+          </div>
+        </div>
+
+        <div class="glass-veil rounded-2xl">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-4 text-left text-sm font-semibold text-white">
+            <span>Why is activation handled via Telegram?</span>
+            <svg class="faq-icon h-4 w-4 text-violet-300 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="faq-panel hidden px-6 pb-5 text-sm leading-relaxed text-[#a99ec9]">
+            Direct Telegram activation lets us keep access affordable, answer setup questions personally, share instant updates, and activate your Windows license key in minutes.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. "Contact for Activation" Finale Card (#contact) -->
+    <section id="contact" class="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 reveal">
+      <div class="glass-deep relative overflow-hidden rounded-[32px] p-9 text-center sm:p-14">
+        <div class="pointer-events-none absolute -top-28 left-1/2 h-56 w-[440px] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/30 via-fuchsia-500/25 to-cyan-500/20 blur-3xl"></div>
+
+        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-200 ring-1 ring-violet-300/30 shadow-[0_0_28px_rgba(139,92,246,0.45)]">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
+        </div>
+
+        <span class="font-script text-3xl text-violet-300 sm:text-4xl">Ready when you are</span>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">Contact for Activation</h2>
+        <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#a99ec9] sm:text-base">
+          Join our official Telegram channel &amp; group for current plans, the latest Windows build, setup help, and instant license activation.
+        </p>
+
+        <div class="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+          <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
+            t.me/asidemodapp
+          </a>
+          <button type="button" id="copy-tg-btn" class="btn-ethereal inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold">
+            Copy Link
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-violet-300/10 bg-black/20 px-4 py-8 sm:px-6">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
+      <div class="flex items-center gap-2.5">
+        <svg class="h-7 w-7 rounded-lg"><use href="#aside-logo"/></svg>
+        <div>
+          <div class="text-sm font-bold text-white">Aside</div>
+          <div class="text-xs text-[#786d9c]">Your Silent Desktop Companion for Windows</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs text-[#a99ec9]">
+        <a href="#demo" class="transition hover:text-white">Live Demo</a>
+        <a href="#features" class="transition hover:text-white">Features</a>
+        <a href="#compare" class="transition hover:text-white">Compare</a>
+        <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="font-semibold text-violet-300 transition hover:text-white">t.me/asidemodapp</a>
+      </div>
+      <span class="text-[11px] text-[#786d9c]">© 2026 Aside. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="glass-deep pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full px-5 py-2.5 text-xs font-semibold text-white opacity-0">
+    Copied!
+  </div>
+
+  <script>
+    'use strict';
+
+    // === 1. Deep-Space Starfield, Shooting Stars & Ethereal Binary Streams ===
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let cw = 0, ch = 0, dpr = 1;
+    let stars = [];
+    let binaries = [];
+    let shootingStars = [];
+    let mouseX = 0.5, mouseY = 0.5;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initSpaceEntities();
+    }
+
+    function initSpaceEntities() {
+      const starCount = Math.min(160, Math.max(70, Math.floor((cw * ch) / 9500)));
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        r: Math.random() * 1.4 + 0.35,
+        depth: Math.random() * 0.8 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.015 + 0.005,
+        hue: Math.random() < 0.7 ? '235, 228, 255' : (Math.random() < 0.5 ? '196, 181, 253' : '125, 211, 252')
+      }));
+
+      const binCount = Math.min(68, Math.max(28, Math.floor(cw / 24)));
+      const palette = ['139, 92, 246', '196, 181, 253', '56, 189, 248', '217, 70, 239'];
+      binaries = Array.from({ length: binCount }, () => ({
+        x: Math.random() * cw,
+        y: Math.random() * ch,
+        vy: Math.random() * 0.32 + 0.12,
+        vx: (Math.random() - 0.5) * 0.08,
+        size: Math.floor(Math.random() * 5) + 10,
+        alpha: Math.random() * 0.16 + 0.05,
+        char: Math.random() > 0.5 ? '1' : '0',
+        flipTimer: Math.floor(Math.random() * 180) + 60,
+        rgb: palette[Math.floor(Math.random() * palette.length)]
+      }));
+    }
+
+    function spawnShootingStar() {
+      if (shootingStars.length > 1 || Math.random() > 0.004) return;
+      shootingStars.push({
+        x: Math.random() * cw * 0.8,
+        y: Math.random() * ch * 0.35,
+        vx: 7 + Math.random() * 4,
+        vy: 3 + Math.random() * 2.5,
+        len: 75 + Math.random() * 55,
+        life: 1
+      });
+    }
+
+    function renderSpaceFrame() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Subtle parallax offset
+      const px = (mouseX - 0.5) * 14;
+      const py = (mouseY - 0.5) * 14;
+
+      // Draw stars
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        const sx = (s.x - px * s.depth + cw) % cw;
+        const sy = (s.y - py * s.depth + ch) % ch;
+        ctx.fillStyle = `rgba(${s.hue}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw ethereal drifting binary digits
+      ctx.textAlign = 'center';
+      for (const b of binaries) {
+        b.y += b.vy;
+        b.x += b.vx;
+        if (b.y > ch + 20) {
+          b.y = -20;
+          b.x = Math.random() * cw;
+        }
+        if (b.x < -20) b.x = cw + 20;
+        if (b.x > cw + 20) b.x = -20;
+        if (--b.flipTimer <= 0) {
+          b.char = b.char === '1' ? '0' : '1';
+          b.flipTimer = Math.floor(Math.random() * 220) + 90;
+        }
+        ctx.font = `500 ${b.size}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = `rgba(${b.rgb}, ${b.alpha.toFixed(3)})`;
+        ctx.fillText(b.char, b.x, b.y);
+      }
+
+      // Draw occasional shooting stars
+      spawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.022;
+        if (st.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * (st.len / 8), st.y - st.vy * (st.len / 8));
+        grad.addColorStop(0, `rgba(245, 208, 254, ${st.life.toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * (st.len / 8), st.y - st.vy * (st.len / 8));
+        ctx.stroke();
+      }
+
+      if (!reducedMotion) requestAnimationFrame(renderSpaceFrame);
+    }
+
+    // Subtle mouse-reactive cosmic aura
+    const cursorAura = document.getElementById('cursor-aura');
+    if (!reducedMotion) {
+      window.addEventListener('pointermove', (e) => {
+        mouseX = e.clientX / Math.max(1, window.innerWidth);
+        mouseY = e.clientY / Math.max(1, window.innerHeight);
+        cursorAura.style.opacity = '1';
+        cursorAura.style.transform = `translate3d(${e.clientX - 210}px, ${e.clientY - 210}px, 0)`;
+      }, { passive: true });
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      renderSpaceFrame();
+    };
+
+    // === 2. Toast & Clipboard ===
+    let toastTimer = 0;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied!');
+      } catch {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('copy-tg-btn').addEventListener('click', () => {
+      copyText('https://t.me/asidemodapp', 'Copied! https://t.me/asidemodapp');
+    });
+
+    // === 3. Interactive Live Demo ===
+    const MODELS = [
+      { id: 'gemini-flash-lite', label: 'Gemini Flash-Lite', desc: 'Instant · Free tier', quota: 94, latency: '~0.7s first token' },
+      { id: 'gemini-flash', label: 'Gemini Flash', desc: 'Fast strong backup', quota: 84, latency: '~1.0s first token' },
+      { id: 'hydrogen', label: 'Hydrogen', desc: 'Deep coding & reasoning', quota: 70, latency: '~1.7s · Reasoning' },
+      { id: 'gpt-4o', label: 'GPT-4o', desc: 'Vision & coding', quota: 100, latency: '~1.1s first token' },
+      { id: 'claude-sonnet', label: 'Claude Sonnet', desc: 'Clean coding & tone', quota: 100, latency: '~1.2s first token' },
+      { id: 'local-ollama', label: 'Local Ollama', desc: 'Offline · Unlimited', quota: 100, latency: 'Local · 100% Private' }
+    ];
+
+    const DSA_SNIPPETS = {
+      cpp: {
+        label: 'cpp',
+        code: `int lengthOfLongestSubstring(string s) {
+    vector<int> last(128, -1);
+    int left = 0, best = 0;
+    for (int right = 0; right < (int)s.size(); right++) {
+        if (last[s[right]] >= left) {
+            left = last[s[right]] + 1;
+        }
+        last[s[right]] = right;
+        best = max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      java: {
+        label: 'java',
+        code: `public int lengthOfLongestSubstring(String s) {
+    int[] last = new int[128];
+    Arrays.fill(last, -1);
+    int left = 0, best = 0;
+    for (int right = 0; right < s.length(); right++) {
+        char c = s.charAt(right);
+        if (last[c] >= left) {
+            left = last[c] + 1;
+        }
+        last[c] = right;
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      python: {
+        label: 'python',
+        code: `def length_of_longest_substring(s: str) -> int:
+    last = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        if ch in last and last[ch] >= left:
+            left = last[ch] + 1
+        last[ch] = right
+        best = max(best, right - left + 1)
+    return best`
+      }
+    };
+
+    const SCENARIOS = {
+      voice: {
+        mode: 'design',
+        bg: 'call',
+        title: 'Engineering Call · Live Audio',
+        quote: '"How do you scale a real-time notification service?"',
+        prompt: 'Voice question (5.4s)',
+        model: 'gemini-flash-lite',
+        streamText: [
+          '• **Ingestion:** Decouple producers with Kafka partitioned by user ID so spikes never stall upstream services.',
+          '• **Delivery:** Maintain stateful WebSocket gateway servers backed by Redis Pub/Sub to route live events to the exact node holding the user connection.',
+          '• **Fallback:** If a user is offline, workers enqueue mobile push (APNs/FCM) or email with idempotency keys to prevent duplicates.',
+          '• **Trade-off:** At-least-once delivery is simpler to scale; deduplicating on the client keeps throughput high.'
+        ].join('\n')
+      },
+      dsa: {
+        mode: 'dsa',
+        bg: 'call',
+        title: 'Coding & DSA Breakdown (1-Shot)',
+        quote: '"Find the longest substring without repeating characters and explain complexity."',
+        prompt: 'Complete DSA: Longest Substring Without Repeating Characters',
+        model: 'gemini-flash',
+        isDSA: true
+      },
+      vscode: {
+        mode: 'dsa',
+        bg: 'vscode',
+        title: 'VS Code — Solution.java (Focus-Safe Workspace)',
+        quote: '"Optimize the character lookup inside your sliding window loop."',
+        prompt: 'Ghost Mode ON · Clicks pass straight through to VS Code',
+        model: 'gemini-flash-lite',
+        streamText: [
+          '• Swap HashMap<Character, Integer> for a fixed `int[128]` ASCII array to eliminate boxing overhead.',
+          '• Check `if (lastSeen[c] >= left)` and jump `left = lastSeen[c] + 1` in O(1) time.',
+          '• Adjust opacity (45%–100%) and scroll via keyboard while your cursor stays inside VS Code.'
+        ].join('\n')
+      },
+      share: {
+        mode: 'general',
+        bg: 'call',
+        title: 'Clean Screen Share — Presentation & Call Window',
+        quote: '"Toggle between Your Workspace and Shared View above to see how Aside stays clutter-free."',
+        prompt: 'Clean Screen Share · Personal overlay stays out of shared views',
+        model: 'gemini-flash-lite',
+        streamText: [
+          '• **Your Workspace:** Aside floats gently beside your slides or editor with adjustable transparency.',
+          '• **Shared View:** Shared presentations and video calls stay completely clean and distraction-free.'
+        ].join('\n')
+      },
+      models: {
+        mode: 'general',
+        bg: 'call',
+        title: '1-Click Model Switcher (Alt+M)',
+        quote: '"Switch between free Gemini tiers, OpenAI, Claude, or Local Ollama in one click."',
+        prompt: 'Click any model in the popup below to switch live',
+        model: 'hydrogen',
+        openMenu: true,
+        streamText: [
+          '• **Gemini Flash-Lite:** Instant spoken replies on the free tier.',
+          '• **Hydrogen / Claude Sonnet:** Deep reasoning for architecture & complex DSA.',
+          '• **Local Ollama:** 100% offline fallback with unlimited capacity.'
+        ].join('\n')
+      }
+    };
+
+    let currentScenario = 'voice';
+    let currentLang = 'cpp';
+    let currentModelId = 'gemini-flash-lite';
+    let voiceAuto = true;
+    let ghostOn = true;
+    let streamInterval = 0;
+
+    const asideWindow = document.getElementById('aside-window');
+    const cleanShareBadge = document.getElementById('clean-share-badge');
+    const modelMenu = document.getElementById('demo-model-menu');
+    const modelList = document.getElementById('demo-model-list');
+    const modelLabel = document.getElementById('demo-model-label');
+    const quotaBar = document.getElementById('demo-quota-bar');
+    const quotaText = document.getElementById('demo-quota-text');
+    const latencyEl = document.getElementById('demo-latency');
+    const opacitySlider = document.getElementById('demo-opacity-slider');
+    const opacityVal = document.getElementById('demo-opacity-val');
+
+    function renderFormatted(target, raw) {
+      target.innerHTML = raw
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="code-literal rounded bg-violet-500/20 px-1 py-0.5 text-[11px] text-white">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function setShareView(isShared) {
+      const wsBtn = document.getElementById('view-workspace-btn');
+      const shBtn = document.getElementById('view-shared-btn');
+      wsBtn.className = isShared
+        ? 'rounded-full px-3.5 py-1 text-[11px] font-bold text-[#a99ec9] hover:text-white transition'
+        : 'rounded-full px-3.5 py-1 text-[11px] font-bold bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow transition';
+      shBtn.className = isShared
+        ? 'rounded-full px-3.5 py-1 text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 transition'
+        : 'rounded-full px-3.5 py-1 text-[11px] font-bold text-[#a99ec9] hover:text-white transition';
+
+      asideWindow.classList.toggle('hidden-from-share', isShared);
+      cleanShareBadge.classList.toggle('hidden', !isShared);
+    }
+
+    document.getElementById('view-workspace-btn').addEventListener('click', () => setShareView(false));
+    document.getElementById('view-shared-btn').addEventListener('click', () => setShareView(true));
+
+    function updateGhostUI(enabled) {
+      ghostOn = enabled;
+      asideWindow.classList.toggle('ghost-active', ghostOn);
+      const pill = document.getElementById('demo-ghost-pill');
+      pill.textContent = ghostOn ? 'Ghost ON' : 'Ghost';
+      pill.className = ghostOn
+        ? 'rounded-full border border-cyan-400/70 bg-cyan-500/20 px-2.5 py-0.5 text-[10px] font-bold text-cyan-200'
+        : 'rounded-full border border-violet-300/20 bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-[#a99ec9]';
+      const toggle = document.getElementById('demo-ghost-toggle');
+      toggle.textContent = ghostOn ? 'Ghost Click-Through: ON' : 'Ghost Click-Through: OFF';
+      toggle.className = ghostOn
+        ? 'rounded-full border border-cyan-400/60 bg-cyan-500/20 px-3 py-1 text-[11px] font-bold text-cyan-200 transition'
+        : 'rounded-full border border-violet-300/25 bg-white/5 px-3 py-1 text-[11px] font-bold text-[#a99ec9] transition';
+      document.getElementById('vscode-focus-label').textContent = ghostOn
+        ? '· Cursor stays in VS Code (Clicks pass through)'
+        : '· Interactive overlay mode (Clicks focus Aside)';
+    }
+
+    document.getElementById('demo-ghost-toggle').addEventListener('click', () => updateGhostUI(!ghostOn));
+
+    opacitySlider.addEventListener('input', () => {
+      const v = Number(opacitySlider.value);
+      opacityVal.textContent = v + '%';
+      asideWindow.style.opacity = String(v / 100);
+    });
+
+    document.getElementById('voice-mode-toggle').addEventListener('click', () => {
+      voiceAuto = !voiceAuto;
+      const btn = document.getElementById('voice-mode-toggle');
+      const badge = document.getElementById('demo-voice-badge');
+      btn.textContent = voiceAuto ? 'Trigger: Auto (0.9s)' : 'Trigger: Manual Hotkey';
+      badge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>${voiceAuto ? 'Live · Auto' : 'Live · Hotkey'}`;
+    });
+
+    document.getElementById('voice-sim-btn').addEventListener('click', () => runScenario('voice'));
+
+    function selectDemoModel(id) {
+      currentModelId = id;
+      const m = MODELS.find(x => x.id === id) || MODELS[0];
+      modelLabel.textContent = m.label;
+      quotaBar.style.width = m.quota + '%';
+      quotaText.textContent = m.quota + '%';
+      latencyEl.textContent = m.latency;
+      renderDemoModelMenu();
+      modelMenu.classList.add('hidden');
+    }
+
+    function renderDemoModelMenu() {
+      modelList.innerHTML = '';
+      MODELS.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = m.id === currentModelId;
+        btn.className = `flex w-full items-center justify-between rounded-xl px-3 py-1.5 text-left transition ${
+          active ? 'bg-violet-500/25 text-white' : 'text-[#ede9fe] hover:bg-white/10'
+        }`;
+        btn.innerHTML = `
+          <span class="min-w-0">
+            <span class="block truncate text-[11.5px] font-bold">${m.label}</span>
+            <span class="block text-[10px] text-[#a99ec9]">${m.desc}</span>
+          </span>
+          <span class="text-xs font-bold text-violet-300">${active ? '✓' : ''}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectDemoModel(m.id);
+          showToast('Switched to ' + m.label);
+        });
+        modelList.appendChild(btn);
+      });
+    }
+
+    document.getElementById('demo-model-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderDemoModelMenu();
+      modelMenu.classList.toggle('hidden');
+    });
+    document.getElementById('demo-quota-pill').addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderDemoModelMenu();
+      modelMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!modelMenu.contains(e.target) && !document.getElementById('demo-model-btn').contains(e.target)) {
+        modelMenu.classList.add('hidden');
+      }
+    });
+
+    function renderDSACard(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(b => {
+        const active = b.dataset.lang === lang;
+        b.className = active
+          ? 'lang-btn rounded-full px-3 py-1 text-[11px] font-bold bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow transition'
+          : 'lang-btn rounded-full px-3 py-1 text-[11px] font-bold text-[#a99ec9] hover:text-white transition';
+      });
+      const snip = DSA_SNIPPETS[lang];
+      const answerEl = document.getElementById('demo-answer');
+      answerEl.classList.remove('stream-caret');
+      answerEl.innerHTML = `
+        <div><strong class="text-violet-300">Problem:</strong> Return the length of the longest substring with all unique characters (e.g. "abcabcbb" -> 3).</div>
+        <div><strong class="text-violet-300">Brute Force / Better:</strong> Nested scan O(n^2) -> shrink with a hash set O(2n).</div>
+        <div><strong class="text-violet-300">Optimal (Sliding Window):</strong> Jump left pointer past last seen duplicate -> <span class="code-literal text-white">O(n)</span> time, <span class="code-literal text-white">O(min(n, charset))</span> space.</div>
+        <div class="mt-2 overflow-hidden rounded-xl border border-violet-300/20 bg-[#05020d]">
+          <div class="flex items-center justify-between border-b border-violet-300/15 bg-violet-500/15 px-3 py-1 text-[10.5px] font-semibold text-[#a99ec9]">
+            <span>${snip.label}</span>
+            <button type="button" id="demo-copy-code" class="rounded-full bg-violet-500/30 px-2.5 py-0.5 text-white transition hover:bg-violet-500">Copy</button>
+          </div>
+          <pre class="code-literal overflow-x-auto p-2.5 text-[11px] leading-relaxed text-white"><code>${snip.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>
+        </div>
+      `;
+      document.getElementById('demo-copy-code').addEventListener('click', () => {
+        copyText(snip.code, snip.label.toUpperCase() + ' code copied!');
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderDSACard(btn.dataset.lang));
+    });
+
+    function runScenario(key) {
+      currentScenario = key;
+      clearInterval(streamInterval);
+      setShareView(false);
+      asideWindow.style.opacity = '1';
+
+      const sc = SCENARIOS[key];
+      document.querySelectorAll('.scenario-tab').forEach(tab => {
+        const active = tab.dataset.scenario === key;
+        tab.className = active
+          ? 'scenario-tab rounded-full px-4 py-2 text-xs font-bold bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow transition'
+          : 'scenario-tab rounded-full px-4 py-2 text-xs font-semibold text-[#a99ec9] hover:text-white transition';
+      });
+
+      document.getElementById('ctrl-voice').classList.toggle('hidden', key !== 'voice');
+      document.getElementById('ctrl-voice').classList.toggle('inline-flex', key === 'voice');
+      document.getElementById('ctrl-dsa').classList.toggle('hidden', key !== 'dsa');
+      document.getElementById('ctrl-dsa').classList.toggle('inline-flex', key === 'dsa');
+      document.getElementById('ctrl-vscode').classList.toggle('hidden', key !== 'vscode');
+      document.getElementById('ctrl-vscode').classList.toggle('inline-flex', key === 'vscode');
+      document.getElementById('ctrl-share').classList.toggle('hidden', key !== 'share');
+      document.getElementById('ctrl-share').classList.toggle('inline-flex', key === 'share');
+
+      document.getElementById('bg-window-title').textContent = sc.title;
+      document.getElementById('call-quote').textContent = sc.quote;
+      document.getElementById('bg-call').classList.toggle('hidden', sc.bg !== 'call');
+      document.getElementById('bg-vscode').classList.toggle('hidden', sc.bg !== 'vscode');
+      document.getElementById('demo-user-prompt').textContent = sc.prompt;
+
+      if (key === 'vscode') {
+        opacitySlider.value = '85';
+        opacityVal.textContent = '85%';
+        asideWindow.style.opacity = '0.85';
+        updateGhostUI(true);
+      } else {
+        updateGhostUI(false);
+      }
+
+      document.querySelectorAll('.demo-mode-pill').forEach(p => {
+        const active = p.dataset.demoMode === sc.mode;
+        p.className = active
+          ? 'demo-mode-pill rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-2 py-0.5 text-white'
+          : 'demo-mode-pill rounded-full px-2 py-0.5 text-[#a99ec9]';
+      });
+
+      selectDemoModel(sc.model);
+      if (sc.openMenu) {
+        renderDemoModelMenu();
+        modelMenu.classList.remove('hidden');
+      }
+
+      if (sc.isDSA) {
+        renderDSACard(currentLang);
+      } else {
+        const answerEl = document.getElementById('demo-answer');
+        answerEl.textContent = '';
+        answerEl.classList.add('stream-caret');
+        const full = sc.streamText;
+        let i = 0;
+        streamInterval = setInterval(() => {
+          i += 7;
+          if (i >= full.length) {
+            clearInterval(streamInterval);
+            answerEl.classList.remove('stream-caret');
+            renderFormatted(answerEl, full);
+          } else {
+            renderFormatted(answerEl, full.slice(0, i));
+          }
+        }, 18);
+      }
+    }
+
+    document.querySelectorAll('.scenario-tab').forEach(tab => {
+      tab.addEventListener('click', () => runScenario(tab.dataset.scenario));
+    });
+    document.getElementById('demo-retry-btn').addEventListener('click', () => runScenario(currentScenario));
+    document.getElementById('demo-answer-btn').addEventListener('click', () => runScenario(currentScenario));
+
+    // === 4. FAQ Accordion ===
+    document.querySelectorAll('.faq-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        const isOpen = !panel.classList.contains('hidden');
+        document.querySelectorAll('.faq-panel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.faq-icon').forEach(ic => ic.classList.remove('rotate-180'));
+        if (!isOpen) {
+          panel.classList.remove('hidden');
+          icon.classList.add('rotate-180');
+        }
+      });
+    });
+
+    // === 5. Scroll Reveal ===
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Initialize default demo tab
+    runScenario('voice');
+  </script>
+</body>
+</html>
