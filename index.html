@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aside - Your Silent Desktop Companion</title>
-  <link rel="icon" href="/aside.ico?v=2" sizes="any">
-  <link rel="shortcut icon" href="/aside.ico?v=2" type="image/x-icon">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
   <meta name="description" content="Aside is a private, always-on-top Windows desktop AI companion. Real-time system audio listening, 1-shot DSA & coding clarity, focus-safe VS Code workflow, and clean screen sharing using your own AI keys.">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,8 +16,8 @@
       color-scheme: dark;
       --void: #05020d;
       --void-deep: #0a051a;
-      --glass: rgba(18, 10, 38, 0.44);
-      --glass-strong: rgba(15, 8, 32, 0.74);
+      --glass: rgba(18, 10, 38, 0.76);
+      --glass-strong: rgba(15, 8, 32, 0.90);
       --hairline: rgba(196, 181, 253, 0.12);
       --hairline-hover: rgba(196, 181, 253, 0.30);
       --specular: rgba(255, 255, 255, 0.10);
@@ -44,8 +44,16 @@
       background-color: var(--void);
       color: var(--text);
       font-family: var(--font-sans);
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Keep the animated layers above the page background but below content. */
+    body {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      background-color: transparent;
     }
 
     /* Full-viewport deep-space & binary canvas */
@@ -54,7 +62,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: -3;
+      z-index: 0;
       pointer-events: none;
       display: block;
     }
@@ -63,12 +71,12 @@
     .nebula-layer {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(45% 40% at 15% 15%, rgba(139, 92, 246, 0.18), transparent 70%),
-        radial-gradient(40% 35% at 85% 22%, rgba(217, 70, 239, 0.12), transparent 70%),
-        radial-gradient(50% 42% at 50% 90%, rgba(56, 189, 248, 0.10), transparent 72%);
+        radial-gradient(45% 40% at 15% 15%, rgba(139, 92, 246, 0.26), transparent 70%),
+        radial-gradient(40% 35% at 85% 22%, rgba(217, 70, 239, 0.18), transparent 70%),
+        radial-gradient(50% 42% at 50% 90%, rgba(56, 189, 248, 0.14), transparent 72%);
     }
 
     /* Mouse-reactive cosmic aura */
@@ -80,8 +88,8 @@
       height: 420px;
       border-radius: 50%;
       pointer-events: none;
-      z-index: -1;
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.14) 0%, rgba(217, 70, 239, 0.05) 38%, transparent 70%);
+      z-index: 2;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(217, 70, 239, 0.10) 38%, transparent 70%);
       transform: translate3d(-50%, -50%, 0);
       transition: opacity 400ms ease;
       opacity: 0;
@@ -103,19 +111,15 @@
       font-feature-settings: "liga" 0, "calt" 0;
     }
 
-    /* Airy, un-boxy frosted glass surfaces */
+    /* Tinted glass surfaces avoid re-blurring the moving canvas every frame. */
     .glass-veil {
       background: var(--glass);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      backdrop-filter: blur(20px) saturate(160%);
       border: 1px solid var(--hairline);
       box-shadow: 0 20px 50px rgba(3, 1, 10, 0.45), inset 0 1px 0 var(--specular);
     }
 
     .glass-deep {
       background: var(--glass-strong);
-      -webkit-backdrop-filter: blur(24px) saturate(175%);
-      backdrop-filter: blur(24px) saturate(175%);
       border: 1px solid rgba(196, 181, 253, 0.18);
       box-shadow: 0 28px 70px rgba(2, 1, 8, 0.72), inset 0 1px 0 var(--specular);
     }
@@ -250,6 +254,43 @@
       .eq-bar, .stream-caret::after { animation: none; }
       #cursor-aura { display: none; }
     }
+
+    /* Explicit layers keep the floating navigation above all canvas effects. */
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    main, footer { position: relative; z-index: 3; }
+    main { padding-top: 86px; }
+    .site-header { position: fixed; inset: 0 0 auto; z-index: 100; padding: 14px 16px 0; }
+    .site-nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 1152px; margin: 0 auto; padding: 10px 18px; border-radius: 40px; background: rgba(16, 9, 33, .95); border: 1px solid rgba(196,181,253,.25); box-shadow: 0 10px 40px #03010a80;  }
+    .site-brand { display:flex; align-items:center; gap:10px; color:white; text-decoration:none; flex-shrink:0; font-weight:800; }
+    .site-brand svg { width:32px; height:32px; flex-shrink:0; }
+    .site-tagline { font-family:var(--font-satisfy); font-size:14px; font-weight:400; color:var(--lavender); }
+    .site-links { display:flex; align-items:center; justify-content:center; gap:22px; font-size:13px; font-weight:600; }
+    .site-links a, .mobile-links a { color:var(--muted); text-decoration:none; white-space:nowrap; transition:color .2s; }
+    .site-links a:hover, .mobile-links a:hover { color:white; }
+    .site-youtube { display:inline-flex; align-items:center; gap:6px; }
+    .site-youtube svg { width:17px; height:17px; color:#ff5757; }
+    .site-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .activation-link { display:inline-flex; align-items:center; gap:7px; white-space:nowrap; padding:11px 15px; border-radius:999px; font-size:12px; font-weight:800; text-decoration:none; }
+    .activation-link svg { width:15px; height:15px; flex-shrink:0; }
+    .site-menu { display:none; background:rgba(139,92,246,.12); border:1px solid var(--hairline-hover); border-radius:12px; width:38px; height:38px; color:white; align-items:center; justify-content:center; cursor:pointer; }
+    .site-menu svg { width:20px; height:20px; }
+    .mobile-links { position:absolute; top:calc(100% + 10px); left:0; right:0; padding:12px; display:grid; gap:3px; border-radius:20px; background:rgba(16,9,33,.98); border:1px solid var(--hairline-hover); box-shadow:0 18px 50px #0008; }
+    .mobile-links[hidden] { display:none; }
+    .mobile-links a { padding:12px 14px; border-radius:10px; font-size:14px; }
+    .mobile-links a:hover { background:rgba(139,92,246,.12); }
+    .site-nav a:focus-visible, .site-menu:focus-visible { outline:2px solid #c4b5fd; outline-offset:4px; }
+    @media(max-width:1050px) { .site-tagline { display:none; } .site-links { gap:15px; } }
+    @media(max-width:800px) { .site-links { display:none; } .site-menu { display:inline-flex; } .site-nav { padding:8px 12px; gap:8px; } .site-header { padding:10px 10px 0; } main { padding-top:70px; } }
+    @media(max-width:370px) { .activation-link { padding:10px; font-size:10px; } .site-brand { gap:6px; } .site-brand svg { width:26px; height:26px; } }
+    /* A perspective-projected, animated purple ribbon: upright to horizontal. */
+    .hero-wave-section { position:relative; isolation:isolate; }
+    .hero-wave-scene { position:absolute; inset:-12px auto -12px 50%; width:100vw; transform:translateX(-50%); z-index:-1; pointer-events:none; overflow:hidden; -webkit-mask-image:linear-gradient(0deg,transparent 0%,black 17%,black 88%,transparent 100%); mask-image:linear-gradient(0deg,transparent 0%,black 17%,black 88%,transparent 100%); background:radial-gradient(ellipse at 12% 22%, rgba(109,40,217,.16),transparent 45%),radial-gradient(ellipse at 80% 88%,rgba(139,92,246,.14),transparent 55%); }
+    #hero-wave-canvas { display:block; width:100%; height:100%; }
+    .hero-wave-scene::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 43%,rgba(5,2,13,.76) 0%,rgba(5,2,13,.47) 31%,transparent 65%); }
+    .hero-copy { position:relative; z-index:1; }
+    #demo:not(.demo-in-view) .eq-bar, #demo:not(.demo-in-view) .stream-caret::after { animation-play-state: paused; }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
   </style>
 </head>
 <body class="selection:bg-violet-500/40 selection:text-white">
@@ -283,39 +324,36 @@
     </defs>
   </svg>
 
-  <!-- 1. Floating Translucent Navbar -->
-  <header class="sticky top-0 z-50 px-4 pt-4 sm:px-6">
-    <nav class="glass-veil mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 sm:px-6">
-      <a href="#" class="flex items-center gap-2.5 text-white no-underline">
-        <svg class="h-8 w-8 rounded-xl shadow-[0_0_20px_rgba(139,92,246,0.55)]"><use href="#aside-logo"/></svg>
-        <div class="flex items-baseline gap-2">
-          <span class="text-base font-extrabold tracking-tight">Aside</span>
-          <span class="font-satisfy hidden text-sm text-violet-300/90 sm:inline">quietly brilliant</span>
-        </div>
-      </a>
-
-      <div class="hidden items-center gap-5 text-sm font-medium text-[#a99ec9] lg:flex">
-        <a href="#demo" class="transition hover:text-white">Live Demo</a>
-        <a href="#features" class="transition hover:text-white">Features</a>
-        <a href="#compare" class="transition hover:text-white">Which Is Best For You?</a>
-        <a href="#faq" class="transition hover:text-white">FAQ</a>
-        <a href="https://youtube.com/@asideoverlay?si=tY96YMzAF5Texmq8" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 whitespace-nowrap transition hover:text-white">
-          <svg class="h-4 w-4 shrink-0 text-red-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
-          YouTube
-        </a>
+  <!-- Fixed, responsive floating navigation -->
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#" class="site-brand"><svg aria-hidden="true"><use href="#aside-logo"/></svg><span>Aside</span><span class="site-tagline">quietly brilliant</span></a>
+      <div class="site-links">
+        <a href="#demo">Live Demo</a>
+        <a href="#features">Features</a>
+        <a href="#compare">Which Is Best For You?</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://youtube.com/@asideoverlay?si=tY96YMzAF5Texmq8" target="_blank" rel="noopener noreferrer" class="site-youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>YouTube</a>
       </div>
-
-      <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold">
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
-        Contact for Activation
-      </a>
+      <div class="site-actions">
+        <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic activation-link"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>Contact for Activation</a>
+        <button type="button" id="site-menu-toggle" class="site-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+      <div id="mobile-nav" class="mobile-links" hidden>
+        <a href="#demo">Live Demo</a>
+        <a href="#features">Features</a>
+        <a href="#compare">Which Is Best For You?</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://youtube.com/@asideoverlay?si=tY96YMzAF5Texmq8" target="_blank" rel="noopener noreferrer" class="site-youtube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>YouTube</a>
+      </div>
     </nav>
   </header>
 
   <main>
     <!-- 2. Expansive Cosmic Hero -->
-    <section class="mx-auto max-w-6xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
-      <div class="mx-auto max-w-3xl text-center">
+    <section class="hero-wave-section mx-auto max-w-6xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
+      <div class="hero-wave-scene" aria-hidden="true"><canvas id="hero-wave-canvas"></canvas></div>
+      <div class="hero-copy mx-auto max-w-3xl text-center">
         <div class="glass-veil mb-6 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-semibold text-violet-200">
           <span class="relative flex h-2 w-2">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
@@ -335,11 +373,7 @@
         </p>
 
         <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
-            Contact for Activation
-          </a>
-          <a href="#demo" class="btn-ethereal inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold">
+          <a href="#demo" class="btn-cosmic inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold">
             Try Interactive Demo
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg>
           </a>
@@ -786,32 +820,6 @@
       </div>
     </section>
 
-    <!-- 7. "Contact for Activation" Finale Card (#contact) -->
-    <section id="contact" class="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6 reveal">
-      <div class="glass-deep relative overflow-hidden rounded-[32px] p-9 text-center sm:p-14">
-        <div class="pointer-events-none absolute -top-28 left-1/2 h-56 w-[440px] -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500/30 via-fuchsia-500/25 to-cyan-500/20 blur-3xl"></div>
-
-        <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-200 ring-1 ring-violet-300/30 shadow-[0_0_28px_rgba(139,92,246,0.45)]">
-          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
-        </div>
-
-        <span class="font-script text-3xl text-violet-300 sm:text-4xl">Ready when you are</span>
-        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">Contact for Activation</h2>
-        <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#a99ec9] sm:text-base">
-          Join our official Telegram channel &amp; group for current plans, the latest Windows build, setup help, and instant license activation.
-        </p>
-
-        <div class="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-          <a href="https://t.me/asidemodapp" target="_blank" rel="noopener noreferrer" class="btn-cosmic inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-sm font-bold">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.4c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 10.3-6.5c.5-.3 1 .3.6.7l-8.3 7.5-.3 4.5c0 .9 1.1 1.3 1.7.7l2.6-2.5 4.2 3.1c.8.6 2 .2 2.2-.8l2.7-15.9z"/></svg>
-            t.me/asidemodapp
-          </a>
-          <button type="button" id="copy-tg-btn" class="btn-ethereal inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold">
-            Copy Link
-          </button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- Minimal Footer -->
@@ -849,7 +857,6 @@
     // === 1. Deep-Space Starfield, Shooting Stars & Ethereal Binary Streams ===
     const canvas = document.getElementById('space-canvas');
     const ctx = canvas.getContext('2d');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let cw = 0, ch = 0, dpr = 1;
     let stars = [];
@@ -858,7 +865,7 @@
     let mouseX = 0.5, mouseY = 0.5;
 
     function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1, Math.sqrt(1200000 / Math.max(1, window.innerWidth * window.innerHeight)));
       cw = window.innerWidth;
       ch = window.innerHeight;
       canvas.width = Math.floor(cw * dpr);
@@ -868,18 +875,18 @@
     }
 
     function initSpaceEntities() {
-      const starCount = Math.min(160, Math.max(70, Math.floor((cw * ch) / 9500)));
+      const starCount = Math.min(110, Math.max(40, Math.floor((cw * ch) / 14500)));
       stars = Array.from({ length: starCount }, () => ({
         x: Math.random() * cw,
         y: Math.random() * ch,
-        r: Math.random() * 1.4 + 0.35,
+        r: Math.random() * 1.5 + 0.55,
         depth: Math.random() * 0.8 + 0.2,
         phase: Math.random() * Math.PI * 2,
         speed: Math.random() * 0.015 + 0.005,
         hue: Math.random() < 0.7 ? '235, 228, 255' : (Math.random() < 0.5 ? '196, 181, 253' : '125, 211, 252')
       }));
 
-      const binCount = Math.min(68, Math.max(28, Math.floor(cw / 24)));
+      const binCount = Math.min(44, Math.max(16, Math.floor(cw / 35)));
       const palette = ['139, 92, 246', '196, 181, 253', '56, 189, 248', '217, 70, 239'];
       binaries = Array.from({ length: binCount }, () => ({
         x: Math.random() * cw,
@@ -887,7 +894,7 @@
         vy: Math.random() * 0.32 + 0.12,
         vx: (Math.random() - 0.5) * 0.08,
         size: Math.floor(Math.random() * 5) + 10,
-        alpha: Math.random() * 0.16 + 0.05,
+        alpha: Math.random() * 0.22 + 0.12,
         char: Math.random() > 0.5 ? '1' : '0',
         flipTimer: Math.floor(Math.random() * 180) + 60,
         rgb: palette[Math.floor(Math.random() * palette.length)]
@@ -906,7 +913,7 @@
       });
     }
 
-    function renderSpaceFrame() {
+    function renderSpaceFrame(dt = 1) {
       ctx.clearRect(0, 0, cw, ch);
 
       // Subtle parallax offset
@@ -915,7 +922,7 @@
 
       // Draw stars
       for (const s of stars) {
-        s.phase += s.speed;
+        s.phase += s.speed * dt;
         const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
         const sx = (s.x - px * s.depth + cw) % cw;
         const sy = (s.y - py * s.depth + ch) % ch;
@@ -928,15 +935,15 @@
       // Draw ethereal drifting binary digits
       ctx.textAlign = 'center';
       for (const b of binaries) {
-        b.y += b.vy;
-        b.x += b.vx;
+        b.y += b.vy * dt;
+        b.x += b.vx * dt;
         if (b.y > ch + 20) {
           b.y = -20;
           b.x = Math.random() * cw;
         }
         if (b.x < -20) b.x = cw + 20;
         if (b.x > cw + 20) b.x = -20;
-        if (--b.flipTimer <= 0) {
+        if ((b.flipTimer -= dt) <= 0) {
           b.char = b.char === '1' ? '0' : '1';
           b.flipTimer = Math.floor(Math.random() * 220) + 90;
         }
@@ -949,9 +956,9 @@
       spawnShootingStar();
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const st = shootingStars[i];
-        st.x += st.vx;
-        st.y += st.vy;
-        st.life -= 0.022;
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        st.life -= 0.022 * dt;
         if (st.life <= 0) {
           shootingStars.splice(i, 1);
           continue;
@@ -967,25 +974,56 @@
         ctx.stroke();
       }
 
-      if (!reducedMotion) requestAnimationFrame(renderSpaceFrame);
     }
 
-    // Subtle mouse-reactive cosmic aura
+    // Keep atmospheric motion inexpensive and independent of display refresh rate.
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let spaceFrame = 0, lastSpaceTime = 0, resizeFrame = 0, cursorFrame = 0;
     const cursorAura = document.getElementById('cursor-aura');
-    if (!reducedMotion) {
-      window.addEventListener('pointermove', (e) => {
-        mouseX = e.clientX / Math.max(1, window.innerWidth);
-        mouseY = e.clientY / Math.max(1, window.innerHeight);
-        cursorAura.style.opacity = '1';
-        cursorAura.style.transform = `translate3d(${e.clientX - 210}px, ${e.clientY - 210}px, 0)`;
-      }, { passive: true });
+    let cursorX = 0, cursorY = 0;
+    function spaceTick(now) {
+      spaceFrame = 0;
+      if (document.hidden || motionPreference.matches) return;
+      const interval = cw < 600 ? 66.7 : 50;
+      if (now - lastSpaceTime >= interval - 1) {
+        const dt = lastSpaceTime ? Math.min(5, (now - lastSpaceTime) / 16.667) : 1;
+        lastSpaceTime = now;
+        renderSpaceFrame(dt);
+      }
+      spaceFrame = requestAnimationFrame(spaceTick);
     }
-
-    window.addEventListener('resize', resizeCanvas);
-    window.onload = function () {
-      resizeCanvas();
+    function syncSpace() {
+      if (spaceFrame) cancelAnimationFrame(spaceFrame);
+      spaceFrame = 0;
+      lastSpaceTime = 0;
+      if (!ctx || document.hidden) return;
       renderSpaceFrame();
-    };
+      if (!motionPreference.matches) spaceFrame = requestAnimationFrame(spaceTick);
+      else cursorAura.style.opacity = '0';
+    }
+    window.addEventListener('pointermove', e => {
+      if (motionPreference.matches || e.pointerType === 'touch') return;
+      cursorX = e.clientX; cursorY = e.clientY;
+      mouseX = cursorX / Math.max(1, cw);
+      mouseY = cursorY / Math.max(1, ch);
+      if (cursorFrame) return;
+      cursorFrame = requestAnimationFrame(() => {
+        cursorFrame = 0;
+        cursorAura.style.opacity = '1';
+        cursorAura.style.transform = `translate3d(${cursorX - 210}px, ${cursorY - 210}px, 0)`;
+      });
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { cursorAura.style.opacity = '0'; });
+    if (ctx) {
+      window.addEventListener('resize', () => {
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; resizeCanvas(); syncSpace(); });
+      }, { passive: true });
+      document.addEventListener('visibilitychange', syncSpace);
+      motionPreference.addEventListener('change', syncSpace);
+      resizeCanvas();
+      syncSpace();
+    }
 
     // === 2. Toast & Clipboard ===
     let toastTimer = 0;
@@ -1017,9 +1055,6 @@
       document.body.removeChild(ta);
     }
 
-    document.getElementById('copy-tg-btn').addEventListener('click', () => {
-      copyText('https://t.me/asidemodapp', 'Copied! https://t.me/asidemodapp');
-    });
 
     // === 3. Interactive Live Demo ===
     const MODELS = [
@@ -1365,7 +1400,7 @@
         const full = sc.streamText;
         let i = 0;
         streamInterval = setInterval(() => {
-          i += 7;
+          i += 18;
           if (i >= full.length) {
             clearInterval(streamInterval);
             answerEl.classList.remove('stream-caret');
@@ -1373,7 +1408,7 @@
           } else {
             renderFormatted(answerEl, full.slice(0, i));
           }
-        }, 18);
+        }, 48);
       }
     }
 
@@ -1409,8 +1444,140 @@
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
+    const demoSection = document.getElementById('demo');
+    new IntersectionObserver(entries => { demoSection.classList.toggle('demo-in-view', entries[0].isIntersecting); }).observe(demoSection);
+
     // Initialize default demo tab
     runScenario('voice');
+  </script>
+  <script>
+  (() => {
+    const toggle = document.getElementById('site-menu-toggle');
+    const menu = document.getElementById('mobile-nav');
+    const setMenu = open => {
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    };
+    toggle.addEventListener('click', () => setMenu(menu.hidden));
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('click', e => { if (!e.target.closest('.site-nav')) setMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); toggle.focus(); } });
+    window.matchMedia('(min-width: 801px)').addEventListener('change', () => setMenu(false));
+
+    const canvas = document.getElementById('hero-wave-canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let w = 0, h = 0, frame = 0, visible = true, lastFrame = 0;
+    let lines = 0, steps = 0, stride = 0, meshX, meshY, geometry, color, fillColor;
+    let width = 0, perspectiveDepth = 1, vSin, vCos;
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (w === r.width && h === r.height && geometry) return;
+      w = r.width; h = r.height;
+      const ratio = Math.min(window.devicePixelRatio || 1, w < 600 ? .85 : 1, Math.sqrt(900000 / (w*h)));
+      canvas.width = Math.max(1, Math.round(w * ratio));
+      canvas.height = Math.max(1, Math.round(h * ratio));
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      lines = w < 600 ? 19 : 29;
+      steps = w < 600 ? 48 : 64;
+      stride = steps + 1;
+      meshX = new Float32Array(lines * stride);
+      meshY = new Float32Array(lines * stride);
+      width = Math.min(w * .23, h * .42);
+      perspectiveDepth = Math.max(w, h) * 1.7;
+      geometry = Array.from({length: stride}, (_, j) => {
+        const u = j / steps, angle = u * Math.PI / 2;
+        const dx = w * 1.20 * Math.sin(angle), dy = h * 1.02 * Math.cos(angle);
+        const len = Math.hypot(dx, dy) || 1;
+        return {u, cx:w * (-.035 + 1.20 * (1 - Math.cos(angle))), cy:h * (-.20 + 1.02 * Math.sin(angle)), nx:dy/len, ny:-dx/len};
+      });
+      vSin = new Float32Array(lines); vCos = new Float32Array(lines);
+      for (let i=0; i<lines; i++) {
+        const v = -1 + 2*i/(lines-1);
+        vSin[i] = Math.sin(v*2.8); vCos[i] = Math.cos(v*2.8);
+      }
+      color = ctx.createLinearGradient(0, 0, w, h);
+      color.addColorStop(0, 'rgba(196,117,255,.86)');
+      color.addColorStop(.40, 'rgba(125,55,255,.56)');
+      color.addColorStop(.76, 'rgba(168,85,247,.90)');
+      color.addColorStop(1, 'rgba(217,70,239,.38)');
+      fillColor = ctx.createLinearGradient(0,0,w,h);
+      fillColor.addColorStop(0,'rgba(167,85,247,.13)');
+      fillColor.addColorStop(.5,'rgba(109,40,217,.16)');
+      fillColor.addColorStop(1,'rgba(217,70,239,.08)');
+    };
+    function draw(ms) {
+      if (!geometry) return;
+      const t = ms * .001;
+      ctx.clearRect(0, 0, w, h);
+      // Evaluate trigonometry once per column instead of once per mesh vertex.
+      for (let j=0; j<stride; j++) {
+        const g = geometry[j], u = g.u;
+        const twist = .55 + .80 * Math.sin(u*Math.PI + t*.50);
+        const sinTwist = Math.sin(twist), cosTwist = Math.cos(twist);
+        const baseZ = .50*Math.sin(u*9-t*1.1);
+        const phase = u*15-t*1.45, sinPhase = Math.sin(phase), cosPhase = Math.cos(phase);
+        for (let i=0; i<lines; i++) {
+          const v = -1 + 2*i/(lines-1);
+          const ripple = sinPhase*vCos[i]+cosPhase*vSin[i];
+          const z = width*(baseZ + v*sinTwist + .13*ripple);
+          const offset = width*(v*cosTwist + .18*ripple);
+          const perspective = 1/(1+z/perspectiveDepth);
+          const k = i*stride+j;
+          meshX[k] = w*.5+(g.cx+g.nx*offset-w*.5)*perspective;
+          meshY[k] = h*.5+(g.cy+g.ny*offset+z*.35-h*.5)*perspective;
+        }
+      }
+      function traceRow(i, reverse = false) {
+        const start=i*stride;
+        if (reverse) {
+          for(let j=steps;j>=0;j--) ctx.lineTo(meshX[start+j],meshY[start+j]);
+        } else {
+          ctx.moveTo(meshX[start],meshY[start]);
+          for(let j=1;j<stride;j++) ctx.lineTo(meshX[start+j],meshY[start+j]);
+        }
+      }
+      // One translucent surface fill rather than dozens of overlapping fills.
+      ctx.beginPath(); traceRow(0); traceRow(lines-1,true); ctx.closePath();
+      ctx.fillStyle=fillColor; ctx.fill();
+      ctx.strokeStyle=color;
+      ctx.lineWidth=.9; ctx.globalAlpha=.58;
+      ctx.beginPath(); for(let i=1;i<lines-1;i++) traceRow(i); ctx.stroke();
+      // A wide translucent stroke approximates glow without expensive shadowBlur.
+      ctx.beginPath(); traceRow(0); traceRow(lines-1);
+      ctx.globalAlpha=.16; ctx.lineWidth=6; ctx.stroke();
+      ctx.globalAlpha=.95; ctx.lineWidth=1.8; ctx.stroke();
+      ctx.globalAlpha=.19; ctx.lineWidth=.65; ctx.beginPath();
+      for(let j=0;j<stride;j+=5) {
+        ctx.moveTo(meshX[j],meshY[j]);
+        for(let i=1;i<lines;i++) {const k=i*stride+j;ctx.lineTo(meshX[k],meshY[k]);}
+      }
+      ctx.stroke(); ctx.globalAlpha=1;
+    }
+    function tick(ms) {
+      frame=0;
+      if (!visible || motion.matches || document.hidden) return;
+      const interval=w<600?41.67:33.33;
+      if (ms-lastFrame >= interval-1) {
+        draw(ms); lastFrame=ms;
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function sync() {
+      if(frame) cancelAnimationFrame(frame);
+      frame=0; lastFrame=0;
+      if (!visible || document.hidden) return;
+      draw(performance.now());
+      if(!motion.matches) frame=requestAnimationFrame(tick);
+    }
+    new ResizeObserver(() => { resize(); sync(); }).observe(canvas);
+    new IntersectionObserver(entries => { visible=entries[0].isIntersecting; sync(); }).observe(canvas);
+    motion.addEventListener('change',sync); document.addEventListener('visibilitychange',sync);
+    resize(); sync();
+  })();
   </script>
 </body>
 </html>
